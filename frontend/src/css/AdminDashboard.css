@@ -1,0 +1,111 @@
+.admin-container {
+
+  width: 90%;
+
+  margin: 40px auto;
+
+  text-align: center;
+
+}
+
+
+.admin-container h1 {
+
+  color: #8B4513;
+
+  margin-bottom: 30px;
+
+}
+
+
+
+.admin-table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  box-shadow: 0 0 10px gray;
+
+}
+
+
+
+.admin-table th {
+
+  background-color: #8B4513;
+
+  color: white;
+
+  padding: 12px;
+
+}
+
+
+
+.admin-table td {
+
+  padding: 12px;
+
+  border-bottom: 1px solid #ddd;
+
+}
+
+
+
+.admin-table tr:hover {
+
+  background-color: #f5f5f5;
+
+}
+
+
+
+.confirm-btn {
+
+  background-color: green;
+
+  color: white;
+
+  border: none;
+
+  padding: 8px 15px;
+
+  border-radius: 5px;
+
+  cursor: pointer;
+
+}
+
+
+
+.cancel-btn {
+
+  background-color: crimson;
+
+  color: white;
+
+  border: none;
+
+  padding: 8px 15px;
+
+  border-radius: 5px;
+
+  cursor: pointer;
+
+}
+
+
+.confirm-btn:hover {
+
+  background-color: darkgreen;
+
+}
+
+
+
+.cancel-btn:hover {
+
+  background-color: darkred;
+
+}
