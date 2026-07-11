@@ -1,184 +1,93 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
-
-import "../css/Register.css";
+import { useNavigate } from "react-router-dom";
 
 
 function Register() {
 
-
   const navigate = useNavigate();
 
-
   const [formData, setFormData] = useState({
-
-    name: "",
-
-    email: "",
-
-    password: ""
-
+    name:"",
+    email:"",
+    password:""
   });
 
 
-
-  const handleChange = (e) => {
-
-
+  const handleChange = (e)=>{
     setFormData({
-
       ...formData,
-
-      [e.target.name]: e.target.value
-
+      [e.target.name]:e.target.value
     });
-
-
   };
 
 
-
-  const handleSubmit = async (e) => {
-
+  const register = async(e)=>{
 
     e.preventDefault();
 
-
-    try {
-
+    try{
 
       const response = await axios.post(
-
-        "http://localhost:5000/api/auth/register",
-
+        "https://restaurant-reservation-system-3.onrender.com/api/auth/register",
         formData
-
       );
-
 
 
       alert(response.data.message);
 
-
       navigate("/");
 
 
-    } catch(error) {
+    }
+    catch(error){
 
+      console.log(error.response?.data);
 
       alert(
-
-        error.response?.data?.message ||
-
-        "Registration Failed"
-
+        error.response?.data?.message || "Registration failed"
       );
 
-
     }
-
 
   };
 
 
+  return(
 
-  return (
+    <div>
 
+      <h2>Register</h2>
 
-    <div className="register-container">
-
-
-      <h2>
-        🍽 Create Account
-      </h2>
-
-
-
-      <form onSubmit={handleSubmit}>
-
+      <form onSubmit={register}>
 
         <input
+        name="name"
+        placeholder="Name"
+        onChange={handleChange}
+        />
 
-          type="text"
+        <input
+        name="email"
+        placeholder="Email"
+        onChange={handleChange}
+        />
 
-          name="name"
-
-          placeholder="Enter Name"
-
-          value={formData.name}
-
-          onChange={handleChange}
-
-          required
-
+        <input
+        name="password"
+        type="password"
+        placeholder="Password"
+        onChange={handleChange}
         />
 
 
-
-        <input
-
-          type="email"
-
-          name="email"
-
-          placeholder="Enter Email"
-
-          value={formData.email}
-
-          onChange={handleChange}
-
-          required
-
-        />
-
-
-
-        <input
-
-          type="password"
-
-          name="password"
-
-          placeholder="Enter Password"
-
-          value={formData.password}
-
-          onChange={handleChange}
-
-          required
-
-        />
-
-
-
-        <button type="submit">
-
+        <button>
           Register
-
         </button>
-
 
       </form>
 
-
-
-      <p>
-
-        Already have an account?{" "}
-
-        <Link to="/">
-
-          Login
-
-        </Link>
-
-
-      </p>
-
-
     </div>
-
 
   );
 

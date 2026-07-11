@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import "../css/AdminDashboard.css";
+import "../css/Dashboard.css";
+
 function AdminDashboard() {
 
   const [reservations, setReservations] = useState([]);
@@ -9,16 +10,13 @@ function AdminDashboard() {
     fetchReservations();
   }, []);
 
-
-  // Get all reservations
   const fetchReservations = async () => {
-
     try {
 
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/reservations",
+        "https://restaurant-reservation-system-3.onrender.com/api/reservations",
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -26,9 +24,7 @@ function AdminDashboard() {
         }
       );
 
-      console.log("Admin API Response:", response.data);
-
-setReservations(response.data);
+      setReservations(response.data);
 
     } catch (error) {
 
@@ -36,15 +32,12 @@ setReservations(response.data);
 
       alert(
         error.response?.data?.message ||
-        "Unable to fetch reservations"
+        "Unable to load reservations"
       );
 
     }
-
   };
 
-
-  // Update reservation status
   const updateStatus = async (id, status) => {
 
     try {
@@ -52,7 +45,7 @@ setReservations(response.data);
       const token = localStorage.getItem("token");
 
       const response = await axios.put(
-        `http://localhost:5000/api/reservations/${id}`,
+        `https://restaurant-reservation-system-3.onrender.com/api/reservations/${id}`,
         {
           status: status
         },
@@ -63,187 +56,123 @@ setReservations(response.data);
         }
       );
 
-
       alert(response.data.message);
 
-      // Reload reservations
       fetchReservations();
-
 
     } catch (error) {
 
+      console.log(error);
+
       alert(
         error.response?.data?.message ||
-        "Status update failed"
+        "Unable to update reservation"
       );
 
     }
-
   };
-
 
   return (
 
-    <div className="admin-container">
-      <h1>Admin Dashboard</h1>
+    <div className="dashboard-container">
 
+      <h2>Admin Dashboard</h2>
 
-      <table className="admin-table">
-        
-        <thead>
+      {reservations.length === 0 ? (
 
-          <tr>
+        <h3>No Reservations Found</h3>
 
-            <th>User</th>
+      ) : (
 
-            <th>Table</th>
+        <table className="dashboard-table">
 
-            <th>Date</th>
-
-            <th>Time</th>
-
-            <th>Guests</th>
-
-            <th>Status</th>
-
-            <th>Action</th>
-
-          </tr>
-
-        </thead>
-
-
-
-        <tbody>
-
-
-        {
-          reservations.length === 0 ? (
+          <thead>
 
             <tr>
 
-              <td colSpan="7">
-                No Reservations Found
-              </td>
+              <th>User</th>
+
+              <th>Email</th>
+
+              <th>Table</th>
+
+              <th>Date</th>
+
+              <th>Time</th>
+
+              <th>Guests</th>
+
+              <th>Status</th>
+
+              <th>Action</th>
 
             </tr>
 
+          </thead>
 
-          ) : (
+          <tbody>
 
-            reservations.map((reservation)=>(
+            {reservations.map((reservation) => (
 
               <tr key={reservation._id}>
 
+                <td>{reservation.user?.name}</td>
+
+                <td>{reservation.user?.email}</td>
 
                 <td>
-
-                  {reservation.user?.name}
-
-                  <br />
-
-                  {reservation.user?.email}
-
-                </td>
-
-
-
-                <td>
-
                   Table {reservation.table?.tableNumber}
-
                 </td>
 
+                <td>{reservation.reservationDate}</td>
 
+                <td>{reservation.reservationTime}</td>
 
-                <td>
+                <td>{reservation.guests}</td>
 
-                  {reservation.reservationDate}
-
-                </td>
-
-
+                <td>{reservation.status}</td>
 
                 <td>
-
-                  {reservation.reservationTime}
-
-                </td>
-
-
-
-                <td>
-
-                  {reservation.guests}
-
-                </td>
-
-
-
-                <td>
-
-                  {reservation.status}
-
-                </td>
-
-
-
-                <td>
-
-
-                 <button
-className="confirm-btn"
-onClick={() =>
-updateStatus(
-reservation._id,
-"Booked"
-)
-}
->
-Confirm
-</button>
-
-
-
-                  &nbsp;&nbsp;
-
-
 
                   <button
-className="cancel-btn"
-onClick={() =>
-updateStatus(
-reservation._id,
-"Cancelled"
-)
-}
->
-Cancel
-</button>
+                    onClick={() =>
+                      updateStatus(
+                        reservation._id,
+                        "Booked"
+                      )
+                    }
+                  >
+                    Confirm
+                  </button>
+
+                  <button
+                    style={{ marginLeft: "10px" }}
+                    onClick={() =>
+                      updateStatus(
+                        reservation._id,
+                        "Cancelled"
+                      )
+                    }
+                  >
+                    Cancel
+                  </button>
 
                 </td>
-
 
               </tr>
 
-            ))
+            ))}
 
-          )
+          </tbody>
 
-        }
+        </table>
 
-
-        </tbody>
-
-
-      </table>
-
+      )}
 
     </div>
 
   );
 
 }
-
 
 export default AdminDashboard;

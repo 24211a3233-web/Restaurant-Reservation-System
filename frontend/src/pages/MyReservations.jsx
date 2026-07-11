@@ -16,7 +16,7 @@ function MyReservations() {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/reservations/my",
+        "https://restaurant-reservation-system-3.onrender.com/api/reservations/my",
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -28,16 +28,24 @@ function MyReservations() {
 
     } catch (error) {
       console.log(error);
+      alert("Unable to load reservations");
     }
   };
 
   const cancelReservation = async (id) => {
+
+    const confirmCancel = window.confirm(
+      "Are you sure you want to cancel this reservation?"
+    );
+
+    if (!confirmCancel) return;
+
     try {
 
       const token = localStorage.getItem("token");
 
       const response = await axios.delete(
-        `http://localhost:5000/api/reservations/${id}`,
+        `https://restaurant-reservation-system-3.onrender.com/api/reservations/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -50,154 +58,100 @@ function MyReservations() {
       fetchReservations();
 
     } catch (error) {
-      alert(error.response?.data?.message || "Cancellation Failed");
+
+      console.log(error);
+
+      alert(
+        error.response?.data?.message ||
+        "Cancellation Failed"
+      );
     }
   };
 
   return (
+    <div className="reservation-container">
 
-<div className="reservation-container">
+      <h2>📅 My Reservations</h2>
 
+      {reservations.length === 0 ? (
 
-<h2>
-📋 My Reservations
-</h2>
+        <h3>No Reservations Found</h3>
 
+      ) : (
 
+        <table className="reservation-table">
 
-<table className="reservation-table">
+          <thead>
 
+            <tr>
+              <th>Table</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Guests</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
 
-<thead>
+          </thead>
 
-<tr>
+          <tbody>
 
-<th>Table</th>
+            {reservations.map((reservation) => (
 
-<th>Date</th>
+              <tr key={reservation._id}>
 
-<th>Time</th>
+                <td>
+                  Table {reservation.table?.tableNumber}
+                </td>
 
-<th>Guests</th>
+                <td>
+                  {reservation.reservationDate}
+                </td>
 
-<th>Status</th>
+                <td>
+                  {reservation.reservationTime}
+                </td>
 
-<th>Action</th>
+                <td>
+                  {reservation.guests}
+                </td>
 
-</tr>
+                <td>
+                  {reservation.status}
+                </td>
 
-</thead>
+                <td>
 
+                  {reservation.status === "Booked" ? (
 
+                    <button
+                      onClick={() =>
+                        cancelReservation(reservation._id)
+                      }
+                    >
+                      Cancel
+                    </button>
 
-<tbody>
+                  ) : (
 
+                    <span>-</span>
 
-{
-reservations.length === 0 ? (
+                  )}
 
-<tr>
+                </td>
 
-<td colSpan="6">
+              </tr>
 
-No Reservations Found
+            ))}
 
-</td>
+          </tbody>
 
-</tr>
+        </table>
 
+      )}
 
-) : (
-
-
-reservations.map((reservation)=>(
-
-
-<tr key={reservation._id}>
-
-
-<td>
-
-Table {reservation.table?.tableNumber}
-
-</td>
-
-
-
-<td>
-
-{reservation.reservationDate}
-
-</td>
-
-
-
-<td>
-
-{reservation.reservationTime}
-
-</td>
-
-
-
-<td>
-
-{reservation.guests}
-
-</td>
-
-
-
-<td>
-
-{reservation.status}
-
-</td>
-
-
-
-<td>
-
-
-<button
-
-className="cancel-btn"
-
-onClick={() =>
-cancelReservation(reservation._id)
-}
-
->
-
-Cancel
-
-</button>
-
-
-</td>
-
-
-</tr>
-
-
-))
-
-
-)
-
-
-}
-
-
-</tbody>
-
-
-</table>
-
-
-</div>
-
-);
+    </div>
+  );
 }
 
 export default MyReservations;

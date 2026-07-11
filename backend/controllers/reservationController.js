@@ -1,12 +1,12 @@
 const Reservation = require("../models/Reservation");
 const Table = require("../models/Table");
-const createReservation = async (req, res) => {
 
+// Create Reservation
+const createReservation = async (req, res) => {
     try {
 
         const { tableId, reservationDate, reservationTime, guests } = req.body;
 
-        // Check if table exists
         const table = await Table.findById(tableId);
 
         if (!table) {
@@ -15,14 +15,12 @@ const createReservation = async (req, res) => {
             });
         }
 
-        // Check table capacity
         if (guests > table.capacity) {
             return res.status(400).json({
                 message: "Number of guests exceeds table capacity"
             });
         }
 
-        // Check for reservation conflict
         const existingReservation = await Reservation.findOne({
             table: tableId,
             reservationDate,
@@ -36,7 +34,6 @@ const createReservation = async (req, res) => {
             });
         }
 
-        // Create reservation
         const reservation = new Reservation({
             user: req.user._id,
             table: tableId,
@@ -59,17 +56,18 @@ const createReservation = async (req, res) => {
         });
 
     }
-
 };
+
 // Get My Reservations
 const getMyReservations = async (req, res) => {
 
     try {
 
-        const reservations = await Reservation.find()
-.populate("user", "name email")
-.populate("table", "tableNumber capacity");
-        res.json(reservations);
+        const reservations = await Reservation.find({
+            user: req.user._id
+        })
+        .populate("user", "name email")
+        .populate("table", "tableNumber capacity");
 
         res.status(200).json(reservations);
 
@@ -82,6 +80,7 @@ const getMyReservations = async (req, res) => {
     }
 
 };
+
 // Cancel Reservation
 const cancelReservation = async (req, res) => {
 
@@ -90,19 +89,15 @@ const cancelReservation = async (req, res) => {
         const reservation = await Reservation.findById(req.params.id);
 
         if (!reservation) {
-
             return res.status(404).json({
                 message: "Reservation not found"
             });
-
         }
 
         if (reservation.user.toString() !== req.user._id.toString()) {
-
             return res.status(403).json({
                 message: "You can cancel only your own reservation"
             });
-
         }
 
         reservation.status = "Cancelled";
@@ -122,6 +117,7 @@ const cancelReservation = async (req, res) => {
     }
 
 };
+
 // View All Reservations (Admin)
 const getAllReservations = async (req, res) => {
 
@@ -142,6 +138,7 @@ const getAllReservations = async (req, res) => {
     }
 
 };
+
 // Update Reservation Status (Admin)
 const updateReservation = async (req, res) => {
 
@@ -149,14 +146,18 @@ const updateReservation = async (req, res) => {
 
         const { status } = req.body;
 
+        if (!["Booked", "Cancelled"].includes(status)) {
+            return res.status(400).json({
+                message: "Invalid reservation status"
+            });
+        }
+
         const reservation = await Reservation.findById(req.params.id);
 
         if (!reservation) {
-
             return res.status(404).json({
                 message: "Reservation not found"
             });
-
         }
 
         reservation.status = status;
@@ -177,6 +178,7 @@ const updateReservation = async (req, res) => {
     }
 
 };
+
 module.exports = {
     createReservation,
     getMyReservations,

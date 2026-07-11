@@ -1,171 +1,147 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
-
-import "../css/Login.css";
+import { useNavigate } from "react-router-dom";
 
 
-function Login() {
+function Login(){
 
-  const navigate = useNavigate();
-
-
-  const [formData, setFormData] = useState({
-
-    email: "",
-    password: ""
-
-  });
+const navigate = useNavigate();
 
 
-  const handleChange = (e) => {
+const [formData,setFormData]=useState({
 
-    setFormData({
+email:"",
+password:""
 
-      ...formData,
+});
 
-      [e.target.name]: e.target.value
 
-    });
+const handleChange=(e)=>{
 
-  };
+setFormData({
+
+...formData,
+
+[e.target.name]:e.target.value
+
+});
+
+};
 
 
 
-  const handleSubmit = async (e) => {
+const login=async(e)=>{
 
-    e.preventDefault();
-
-
-    try {
+e.preventDefault();
 
 
-      const response = await axios.post(
-
-        "http://localhost:5000/api/auth/login",
-
-        formData
-
-      );
+try{
 
 
-      // Save JWT Token
+const response=await axios.post(
 
-      localStorage.setItem(
- "token",
- response.data.token
+"https://restaurant-reservation-system-3.onrender.com/api/auth/login",
+
+formData
+
+);
+
+
+
+localStorage.setItem(
+"token",
+response.data.token
 );
 
 
 localStorage.setItem(
- "role",
- response.data.role
+"role",
+response.data.role
 );
 
 
-      alert(response.data.message);
 
+if(response.data.role==="admin"){
 
-      navigate("/dashboard");
+navigate("/admin");
 
+}
 
-    } catch (error) {
+else{
 
+navigate("/dashboard");
 
-      alert(
-
-        error.response?.data?.message ||
-
-        "Login Failed"
-
-      );
-
-
-    }
-
-
-  };
+}
 
 
 
-  return (
+}
 
-    <div className="login-container">
+catch(error){
+
+console.log(error);
+
+alert(
+error.response?.data?.message || 
+"Login failed"
+);
+
+}
 
 
-      <h2>
-        🍽 Restaurant Login
-      </h2>
-
-
-
-      <form onSubmit={handleSubmit}>
-
-
-        <input
-
-          type="email"
-
-          name="email"
-
-          placeholder="Enter Email"
-
-          value={formData.email}
-
-          onChange={handleChange}
-
-          required
-
-        />
+};
 
 
 
-        <input
+return(
 
-          type="password"
+<div>
 
-          name="password"
-
-          placeholder="Enter Password"
-
-          value={formData.password}
-
-          onChange={handleChange}
-
-          required
-
-        />
+<h2>Login</h2>
 
 
-
-        <button type="submit">
-
-          Login
-
-        </button>
+<form onSubmit={login}>
 
 
-      </form>
+<input
+
+name="email"
+
+placeholder="Email"
+
+onChange={handleChange}
+
+/>
+
+
+<input
+
+name="password"
+
+type="password"
+
+placeholder="Password"
+
+onChange={handleChange}
+
+/>
 
 
 
-      <p>
+<button>
 
-        New user?{" "}
+Login
 
-        <Link to="/register">
-
-          Register
-
-        </Link>
+</button>
 
 
-      </p>
+</form>
 
 
-    </div>
+</div>
 
-  );
+);
+
 
 }
 
